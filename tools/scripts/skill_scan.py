@@ -26,7 +26,7 @@ Limits: these are fixed rules over text. Code that builds its behavior out of sm
 fetches it later, can pass. Read the skill yourself before you trust it. Rules are based on
 JFrog's LeaderboardCoup research (December 2026) and arXiv 2611.30932.
 
-Stdlib only, Python 3.11+. Network is used only when SOURCE is on GitHub.
+Stdlib only, Python 3.9+. Network is used only when SOURCE is on GitHub.
 """
 
 from __future__ import annotations
