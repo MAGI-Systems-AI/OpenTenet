@@ -4,6 +4,12 @@ All notable changes to Tenet are documented here.
 
 ## [Unreleased]
 
+### Added — skill scanner
+
+- `tools/scripts/skill_scan.py` (stdlib), run as `bin/tenet-skill scan`: checks an agent skill for attack behavior before it is installed, without running it. Covers run-on-install orders, hidden text, undeclared bundled packages, programs, encoded code, credential access and persistence. Verdicts: NO FINDINGS, SUSPICIOUS, MALICIOUS.
+- `scan install` copies the exact scanned files and records their hash; `scan lock` and `scan verify` detect skills that change later.
+- `skill-vetting` skill, plus a pre-commit check and CI step that scan `skills/`. Reviewed findings go in `tools/scripts/skill-scan-allow.json`.
+
 ### Added — one-command install
 
 - `install.sh`: `curl -fsSL https://raw.githubusercontent.com/MAGI-Systems-AI/OpenTenet/main/install.sh | sh` creates a new workspace with its own fresh git history (no remote pointing back at OpenTenet), runs bootstrap, and makes an initial commit. Refuses non-empty folders, never prompts, cleans up after a failed run.

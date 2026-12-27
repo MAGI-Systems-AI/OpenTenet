@@ -186,6 +186,18 @@ if [ "$(cat .tenet-profile 2>/dev/null)" = "corporate" ]; then
 fi
 
 # ---------------------------------------------------------------------------
+# Check 4 — Malicious-skill scan when a skill changes
+# ---------------------------------------------------------------------------
+# Looks for attack behavior in skills: run-on-install orders, hidden code, undeclared packages, programs.
+# Reviewed findings live in tools/scripts/skill-scan-allow.json. See tools/scripts/skill_scan.py.
+if [ -n "$(git diff --cached --name-only --diff-filter=ACMRT -- 'skills/*' || true)" ]; then
+    echo "pre-commit: scanning skills for attack behavior..."
+    if ! python3 -I tools/scripts/skill_scan.py scan skills --tracked --quiet --allow tools/scripts/skill-scan-allow.json; then
+        FAILED=1
+    fi
+fi
+
+# ---------------------------------------------------------------------------
 # Exit
 # ---------------------------------------------------------------------------
 if [ "$FAILED" -eq 1 ]; then

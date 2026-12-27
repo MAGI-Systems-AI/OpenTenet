@@ -6,14 +6,14 @@ product: Tenet
 audience: claude-code
 owner: operator
 status: active
-updated: 2026-11-05T03:55:51Z
+updated: 2026-12-27T20:48:25Z
 tags:
   - session-context
   - synthesized
   - claude-code-startup
 artifact_type: synthesized-context
 generated_by: tools/scripts/build_session_context.sh
-generated_at: 2026-11-05T03:55:51Z
+generated_at: 2026-12-27T20:48:25Z
 warning: do-not-edit-by-hand
 ---
 
@@ -353,7 +353,7 @@ product: Tenet
 audience: team
 owner: team
 status: active
-updated: 2026-11-05T03:55:51Z
+updated: 2026-12-27T20:48:25Z
 tags:
   - skills
   - catalog
@@ -373,6 +373,7 @@ One line per skill. Read `skills/{name}/SKILL.md` for full workflow.
 - **code-review** — Use when reviewing changes for bugs, regressions, edge cases, missing tests, risky assumptions, or maintainability issues. Prioritize findings over summary. _(see `skills/code-review/SKILL.md`)_
 - **planning** — Use when a task needs decomposition into phases, checkpoints, risks, or implementation order. Best for turning broad goals into a concrete execution plan without over-specifying every step. _(see `skills/planning/SKILL.md`)_
 - **research-synthesizer** — Use when gathering information from multiple sources and converting it into a concise, decision-ready synthesis with source-aware confidence and clear next steps. _(see `skills/research-synthesizer/SKILL.md`)_
+- **skill-vetting** — Use before installing, copying, updating or trusting an agent skill that someone else wrote (from skills.sh, GitHub, a zip, a plugin, a link or a colleague), and when checking whether skills already on this machine are malicious or have changed. Runs a fixed-rule scanner on a quarantined copy without executing it, then reads the skill for what rules miss, and gives an install or do-not-install recommendation. USE WHEN "is this skill safe", "scan this skill", "install this skill", "npx skills add", "vet this skill", "check my installed skills", "malicious skill", "did this skill change". _(see `skills/skill-vetting/SKILL.md`)_
 
 
 ========================================
