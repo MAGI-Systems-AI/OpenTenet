@@ -25,6 +25,7 @@ Human-browsable index of available skills. The `bin/tenet-skill` CLI auto-discov
 | [code-review](./code-review/SKILL.md) | Reviewing changes for bugs, regressions, edge cases, missing tests, risky assumptions, or maintainability issues. |
 | [Convert](./Convert/SKILL.md) | Convert URL, PDF, DOCX, PPTX, or EPUB to markdown. |
 | [planning](./planning/SKILL.md) | Decomposing a broad goal or task into phases, checkpoints, risks, and implementation order. |
+| [skill-vetting](./skill-vetting/SKILL.md) | Checking someone else's agent skill for attack behavior before installing it, or finding installed skills that changed. |
 | [research-synthesizer](./research-synthesizer/SKILL.md) | Gathering information from multiple sources and converting it into a concise, decision-ready synthesis. |
 
 ## Skill discovery CLI
@@ -33,6 +34,7 @@ Human-browsable index of available skills. The `bin/tenet-skill` CLI auto-discov
 bin/tenet-skill list              # one line per skill (cheap)
 bin/tenet-skill show <name>       # full SKILL.md on demand
 bin/tenet-skill path <name>       # absolute path (for @-mention)
+bin/tenet-skill scan '<SOURCE>'   # check a skill before installing it
 ```
 
 ## Adding a new skill

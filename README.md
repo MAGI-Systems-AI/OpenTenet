@@ -19,6 +19,7 @@ A fair question from any skeptical developer: *"Is this just a big system prompt
 Parts of it are. The constitution, the algorithm, the ISC doctrine — those are instructions your AI reads. But the engineering underneath them is not:
 
 - **The pre-commit hook is real code** — a bash script that scans every staged commit for 16 credential patterns (AWS keys, Anthropic keys, private keys, JWTs, GitHub PATs) and blocks on a match. It also validates frontmatter on staged markdown. Not a vibe.
+- **The skill scanner is real code**: a stdlib Python tool that checks a third-party agent skill for attack behavior before you install it, without running it. See [Check a skill before you install it](#check-a-skill-before-you-install-it).
 - **`build_session_context.sh` is a real build pipeline** — it produces two calibrated output files from the same source: a slim ~13k variant for Claude Code (which reads doctrine on-demand) and a full ~57k variant for Codex and Aider (which need the full doctrine verbatim to hold the same operational floor). Two audiences, two builds, one source of truth.
 - **The ISC doctrine has binary, nameable probes** — not fuzzy instructions. Every acceptance criterion must map to a single tool call that either passes or fails. "Grep for symbol at path:line" is a probe. "Looks good" is not. That's an engineering constraint.
 - **The verification table is a precise mapping** — 12 artifact types (file created, command run, HTTP endpoint, schema change, etc.) each mapped to the required evidence shape. No artifact type without a required probe.
@@ -246,7 +247,7 @@ cd /path/to/your-workspace && aider
 
 ## Skills
 
-Four general-purpose skills ship out of the box (`planning`, `research-synthesizer`, `code-review`, `Convert`):
+Five general-purpose skills ship out of the box (`planning`, `research-synthesizer`, `code-review`, `Convert`, `skill-vetting`):
 
 ```sh
 bin/OpenTenet-skill list                  # one line per skill
@@ -255,6 +256,29 @@ bin/OpenTenet-skill path code-review      # absolute path for @-mention
 ```
 
 Add your own: create `skills/{name}/SKILL.md` with `name:` and `description:` frontmatter. Auto-discovered, no registration.
+
+---
+
+## Check a skill before you install it
+
+An agent skill is instructions and code that your AI follows with your permissions. In December 2026 attackers pushed thousands of fake skills to the top of a public skills directory, and installing one could run a password stealer ([JFrog's LeaderboardCoup research](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)). Tenet ships a scanner for that moment. It reads a folder, a zip or a GitHub repository, and it never runs what it reads.
+
+```sh
+bin/tenet-skill scan 'OWNER/REPO'                                          # report only
+bin/tenet-skill scan install 'OWNER/REPO' --skill 'NAME' --to ~/.claude/skills   # scan, then copy those exact files
+bin/tenet-skill scan lock ~/.claude/skills                                 # record what is installed today
+bin/tenet-skill scan verify ~/.claude/skills                               # later: what changed?
+```
+
+| Verdict | Meaning | Install |
+|---------|---------|---------|
+| `NO FINDINGS` | No rule matched. This is not proof that the skill is safe. | Allowed |
+| `SUSPICIOUS` | Something a person should read first. Honest skills land here too. | Needs `--accept 'REASON'` |
+| `MALICIOUS` | Behavior with no good reason to be in a skill. | Refused |
+
+It looks for orders to run something on install, text hidden from people, packages nobody declared, bundled programs, encoded code that gets unpacked and run, access to saved passwords and keys, and attempts to start again later. The pre-commit hook and CI run it on your own `skills/` folder, and the `skill-vetting` skill has your AI read the skill for intent as well.
+
+**Limits:** these are fixed text rules, so code written to avoid them can pass. It downloads only from GitHub; for any other site, download the zip and scan that.
 
 ---
 

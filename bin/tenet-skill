@@ -16,18 +16,23 @@ Commands:
     list                 Print every skill on one line: name and description.
     show <name>          Print the full SKILL.md body for <name> to stdout.
     path <name>          Print the absolute path to <name>'s SKILL.md.
+    scan <args>          Check skills for signs of an attack (tools/scripts/skill_scan.py):
+                         scan SOURCE, install SOURCE --to DIR, lock DIR, verify DIR.
     help                 Print this usage.
 
 Usage:
     bin/tenet-skill list
     bin/tenet-skill show security-review
     bin/tenet-skill path threat-modeling
+    bin/tenet-skill scan '<FOLDER, ZIP or OWNER/REPO>'
+    bin/tenet-skill scan install '<SOURCE>' --to ~/.claude/skills
     bin/tenet-skill --workspace /path/to/workspace list
 
 Exit codes:
     0    success
     1    unknown skill, missing argument, or workspace not found
     2    argparse / usage error
+    scan has its own: 0 no findings, 1 suspicious, 2 malicious, 3 error
 """
 
 from __future__ import annotations
@@ -35,6 +40,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -154,6 +160,14 @@ def cmd_path(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_scanner(argv: list[str]) -> int:
+    """Hand everything after `scan` to the scanner. A bare source means `scan SOURCE`."""
+    script = Path(__file__).resolve().parents[1] / "tools" / "scripts" / "skill_scan.py"
+    if argv and argv[0] not in ("scan", "install", "lock", "verify", "-h", "--help"):
+        argv = ["scan", *argv]
+    return subprocess.run([sys.executable, "-I", str(script), *(argv or ["--help"])], check=False).returncode
+
+
 def cmd_help(args: argparse.Namespace) -> int:
     print(__doc__.strip())
     return 0
@@ -180,6 +194,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_path.add_argument("name", help="Skill name (matches the frontmatter name: field).")
     p_path.set_defaults(func=cmd_path)
 
+    subparsers.add_parser("scan", help="Check skills for signs of an attack before installing them.")
+
     p_help = subparsers.add_parser("help", help="Print full usage.")
     p_help.set_defaults(func=cmd_help)
 
@@ -187,6 +203,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    if sys.argv[1:2] == ["scan"]:  # the scanner parses its own options
+        return run_scanner(sys.argv[2:])
     parser = build_parser()
     args = parser.parse_args()
     return args.func(args)
